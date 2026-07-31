@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Extrato de Simulação — Calculadora Financeira</title>
+<meta name="description" content="Simule juros compostos, juros simples e rendimento atrelado ao CDI em formato de extrato." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f7f5ee;
+  --paper-shadow: #eae6d9;
+  --ink: #201d1a;
+  --ink-soft: #57534a;
+  --forest: #1f4d3a;
+  --forest-soft: #e4ece7;
+  --gold: #b08d57;
+  --line: #dad4c6;
+  --radius-sm: 3px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--paper-shadow);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(32,29,26,0.05) 1px, transparent 0);
+  background-size: 14px 14px;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 16px;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+.receipt {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: var(--paper);
+  padding: 8px 32px 28px;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.6) inset,
+    0 18px 40px -20px rgba(32,29,26,0.35);
+}
+
+.tear {
+  height: 14px;
+  width: 100%;
+  background:
+    radial-gradient(circle at 10px 0, transparent 8px, var(--paper) 8.5px) 0 -7px / 20px 14px repeat-x;
+}
+.tear-top { margin-bottom: 8px; }
+.tear-bottom {
+  transform: rotate(180deg);
+  margin-top: 8px;
+}
+
+.receipt__head {
+  text-align: center;
+  padding: 12px 0 8px;
+}
+
+.eyebrow {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 10px;
+}
+
+.receipt__head h1 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.08;
+  margin: 0 0 8px;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 20px 0 4px;
+  background: var(--forest-soft);
+  border-radius: 999px;
+  padding: 4px;
+}
+
+.tab {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 8px 6px;
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--forest);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--forest);
+  color: var(--paper);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.linha-fina {
+  border-top: 1px dashed var(--line);
+  margin: 18px 0;
+}
+
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lancamento {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lancamento label {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+
+.valor-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  padding: 2px 0;
+  min-width: 0;
+}
+
+.valor-input .prefixo,
+.valor-input .sufixo {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.valor-input input {
+  border: none;
+  background: transparent;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 15px;
+  text-align: right;
+  width: 100%;
+  min-width: 60px;
+  padding: 4px 2px;
+  color: var(--ink);
+}
+
+.valor-input input:focus {
+  outline: none;
+}
+
+.valor-input:focus-within {
+  border-bottom-color: var(--forest);
+}
+
+.totais {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.totais__linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.mono {
+  font-family: "IBM Plex Mono", monospace;
+}
+
+.totais__linha--saldo {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ink);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.valor-final {
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--forest);
+}
+
+.grafico {
+  width: 100%;
+  height: 90px;
+  margin-top: 4px;
+}
+
+.grafico-linha {
+  fill: none;
+  stroke: var(--forest);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.grafico-area {
+  fill: var(--forest-soft);
+  stroke: none;
+}
+
+.receipt__foot {
+  text-align: center;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.ticket {
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+  margin: 0 0 6px;
+}
+
+.assinatura {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.assinatura a {
+  color: var(--forest);
+}
+
+@media (max-width: 460px) {
+  .receipt { padding: 8px 20px 24px; }
+  .receipt__head h1 { font-size: 26px; }
+}
+
+</style>
+</head>
+<body>
+
+<main class="receipt" id="receipt">
+  <div class="tear tear-top" aria-hidden="true"></div>
+
+  <header class="receipt__head">
+    <p class="eyebrow">Simulação nº <span id="numero-simulacao">0001</span></p>
+    <h1>Extrato de<br />Investimento</h1>
+    <p class="subtitle">juros compostos · CDI · renda fixa</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Tipo de simulação">
+    <button class="tab" role="tab" aria-selected="true" data-tab="compostos">Compostos</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="comparativo">Comparativo</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="cdi">CDI</button>
+  </nav>
+
+  <section class="linha-fina" aria-hidden="true"></section>
+
+  <!-- PAINEL: JUROS COMPOSTOS -->
+  <section class="painel" data-panel="compostos">
+    <div class="lancamento">
+      <label for="c-principal">Valor inicial</label>
+      <div class="valor-input">
+        <span class="prefixo">R$</span>
+        <input type="number" id="c-principal" value="1000" min="0" step="0.01" inputmode="decimal" />
+      </div>
+    </div>
+    <div class="lancamento">
+      <label for="c-taxa">Taxa ao mês</label>
+      <div class="valor-input">
+        <input type="number" id="c-taxa" value="1" min="0" step="0.01" inputmode="decimal" />
+        <span class="sufixo">% a.m.</span>
+      </div>
+    </div>
+    <div class="lancamento">
+      <label for="c-meses">Prazo</label>
+      <div class="valor-input">
+        <input type="number" id="c-meses" value="24" min="1" step="1" inputmode="numeric" />
+        <span class="sufixo">meses</span>
+      </div>
+    </div>
+    <div class="lancamento">
+      <label for="c-aporte">Aporte mensal</label>
+      <div class="valor-input">
+        <span class="prefixo">R$</span>
+        <input type="number" id="c-aporte" value="100" min="0" step="0.01" inputmode="decimal" />
+      </div>
+    </div>
+
+    <div class="linha-fina" aria-hidden="true"></div>
+
+    <div class="totais">
+      <div class="totais__linha">
+        <span>Total investido</span>
+        <span class="mono" id="c-investido">R$ 0,00</span>
+      </div>
+      <div class="totais__linha">
+        <span>Juros acumulados</span>
+        <span class="mono" id="c-juros">R$ 0,00</span>
+      </div>
+      <div class="totais__linha totais__linha--saldo">
+        <span>Saldo final</span>
+        <span class="mono valor-final" id="c-final">R$ 0,00</span>
+      </div>
+    </div>
+
+    <svg id="c-grafico" class="grafico" viewBox="0 0 340 120" preserveAspectRatio="none" aria-label="Evolução do saldo ao longo do tempo"></svg>
+  </section>
+
+  <!-- PAINEL: COMPARATIVO -->
+  <section class="painel" data-panel="comparativo" hidden>
+    <div class="lancamento">
+      <label for="p-principal">Valor inicial</label>
+      <div class="valor-input">
+        <span class="prefixo">R$</span>
+        <input type="number" id="p-principal" value="1000" min="0" step="0.01" inputmode="decimal" />
+      </div>
+    </div>
+    <div class="lancamento">
+      <label for="p-taxa">Taxa ao mês</label>
+      <div class="valor-input">
+        <input type="number" id="p-taxa" value="2" min="0" step="0.01" inputmode="decimal" />
+        <span class="sufixo">% a.m.</span>
+      </div>
+    </div>
+    <div class="lancamento">
+      <label for="p-meses">Prazo</label>
+      <div class="valor-input">
+        <input type="number" id="p-meses" value="24" min="1" step="1" inputmode="numeric" />
+        <span class="sufixo">meses</span>
+      </div>
+    </div>
+
+    <div class="linha-fina" aria-hidden="true"></div>
+
+    <div class="totais">
+      <div class="totais__linha">
+        <span>Juros simples</span>
+        <span class="mono" id="p-simples">R$ 0,00</span>
+      </div>
+      <div class="totais__linha">
+        <span>Juros compostos</span>
+        <span class="mono" id="p-compostos">R$ 0,00</span>
+      </div>
+      <div class="totais__linha totais__linha--saldo">
+        <span>Diferença a favor</span>
+        <span class="mono valor-final" id="p-diferenca">R$ 0,00</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAINEL: CDI -->
+  <section class="painel" data-panel="cdi" hidden>
+    <div class="lancamento">
+      <label for="d-principal">Valor inicial</label>
+      <div class="valor-input">
+        <span class="prefixo">R$</span>
+        <input type="number" id="d-principal" value="5000" min="0" step="0.01" inputmode="decimal" />
+      </div>
+    </div>
+    <div class="lancamento">
+      <label for="d-cdi">CDI anual atual</label>
+      <div class="valor-input">
+        <input type="number" id="d-cdi" value="10.75" min="0" step="0.01" inputmode="decimal" />
+        <span class="sufixo">% a.a.</span>
+      </div>
+    </div>
+    <div class="lancamento">
+      <label for="d-percentual">% do CDI pago</label>
+      <div class="valor-input">
+        <input type="number" id="d-percentual" value="100" min="0" step="1" inputmode="numeric" />
+        <span class="sufixo">%</span>
+      </div>
+    </div>
+    <div class="lancamento">
+      <label for="d-meses">Prazo</label>
+      <div class="valor-input">
+        <input type="number" id="d-meses" value="12" min="1" step="1" inputmode="numeric" />
+        <span class="sufixo">meses</span>
+      </div>
+    </div>
+
+    <div class="linha-fina" aria-hidden="true"></div>
+
+    <div class="totais">
+      <div class="totais__linha">
+        <span>Taxa mensal equivalente</span>
+        <span class="mono" id="d-taxa-mensal">0,00%</span>
+      </div>
+      <div class="totais__linha">
+        <span>Rendimento total</span>
+        <span class="mono" id="d-rendimento">R$ 0,00</span>
+      </div>
+      <div class="totais__linha totais__linha--saldo">
+        <span>Saldo final</span>
+        <span class="mono valor-final" id="d-final">R$ 0,00</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="receipt__foot">
+    <p class="mono ticket">*** simulação, não é recomendação de investimento ***</p>
+    <p class="assinatura">calculadora-financeira · <a href="https://github.com/SEU_USUARIO/calculadora-financeira" id="link-repo">código-fonte</a></p>
+  </footer>
+
+  <div class="tear tear-bottom" aria-hidden="true"></div>
+</main>
+
+<script>
+function validar(principal, taxaMensal, meses) {
+    if (!(principal > 0))
+        throw new Error("Valor inicial deve ser positivo.");
+    if (!(taxaMensal >= 0))
+        throw new Error("Taxa não pode ser negativa.");
+    if (!(meses > 0))
+        throw new Error("Prazo deve ser positivo.");
+}
+function arredondar(v) {
+    return Math.round(v * 100) / 100;
+}
+function jurosSimples(principal, taxaMensal, meses) {
+    validar(principal, taxaMensal, meses);
+    const jurosTotais = principal * taxaMensal * meses;
+    return {
+        valorInicial: principal,
+        valorFinal: arredondar(principal + jurosTotais),
+        jurosTotais: arredondar(jurosTotais),
+        periodos: meses,
+    };
+}
+function jurosCompostos(principal, taxaMensal, meses, aporteMensal = 0) {
+    validar(principal, taxaMensal, meses);
+    let saldo = principal;
+    for (let m = 1; m <= meses; m++) {
+        saldo = saldo * (1 + taxaMensal) + aporteMensal;
+    }
+    const totalAportado = principal + aporteMensal * meses;
+    return {
+        valorInicial: principal,
+        valorFinal: arredondar(saldo),
+        jurosTotais: arredondar(saldo - totalAportado),
+        periodos: meses,
+    };
+}
+function evolucaoMensal(principal, taxaMensal, meses, aporteMensal = 0) {
+    validar(principal, taxaMensal, meses);
+    const pontos = [{ mes: 0, saldo: arredondar(principal) }];
+    let saldo = principal;
+    for (let m = 1; m <= meses; m++) {
+        saldo = saldo * (1 + taxaMensal) + aporteMensal;
+        pontos.push({ mes: m, saldo: arredondar(saldo) });
+    }
+    return pontos;
+}
+function taxaAnualParaMensal(taxaAnual) {
+    if (taxaAnual < 0)
+        throw new Error("Taxa anual não pode ser negativa.");
+    return Math.pow(1 + taxaAnual, 1 / 12) - 1;
+}
+function rendimentoCdi(principal, cdiAnual, percentualCdi, meses) {
+    const taxaMensal = taxaAnualParaMensal(cdiAnual) * percentualCdi;
+    return jurosCompostos(principal, taxaMensal, meses);
+}
+
+
+function formatarMoeda(valor) {
+    return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+function formatarPercentual(valor) {
+    return `${(valor * 100).toFixed(2)}%`;
+}
+function numero(id) {
+    const el = document.getElementById(id);
+    const valor = Number(el?.value ?? 0);
+    return Number.isFinite(valor) ? valor : 0;
+}
+function texto(id, valor) {
+    const el = document.getElementById(id);
+    if (el)
+        el.textContent = valor;
+}
+// --- Painel: Juros Compostos ---
+function atualizarCompostos() {
+    try {
+        const principal = numero("c-principal");
+        const taxaMensal = numero("c-taxa") / 100;
+        const meses = Math.max(1, Math.round(numero("c-meses")));
+        const aporte = numero("c-aporte");
+        const resultado = jurosCompostos(principal, taxaMensal, meses, aporte);
+        const investido = principal + aporte * meses;
+        texto("c-investido", formatarMoeda(investido));
+        texto("c-juros", formatarMoeda(resultado.jurosTotais));
+        texto("c-final", formatarMoeda(resultado.valorFinal));
+        desenharGrafico(evolucaoMensal(principal, taxaMensal, meses, aporte));
+    }
+    catch {
+        // entradas inválidas: mantém último resultado válido na tela
+    }
+}
+function desenharGrafico(pontos) {
+    const svg = document.getElementById("c-grafico");
+    if (!svg || pontos.length === 0)
+        return;
+    const largura = 340;
+    const altura = 120;
+    const margem = 6;
+    const saldos = pontos.map((p) => p.saldo);
+    const min = Math.min(...saldos);
+    const max = Math.max(...saldos);
+    const faixa = max - min || 1;
+    const x = (i) => margem + (i / (pontos.length - 1 || 1)) * (largura - margem * 2);
+    const y = (v) => altura - margem - ((v - min) / faixa) * (altura - margem * 2);
+    const linha = pontos.map((p, i) => `${x(i)},${y(p.saldo)}`).join(" L");
+    const area = `M${x(0)},${altura} L${linha.replace("M", "L")} L${x(pontos.length - 1)},${altura} Z`;
+    svg.innerHTML = `
+    <path class="grafico-area" d="${area}"></path>
+    <path class="grafico-linha" d="M${linha}"></path>
+  `;
+}
+// --- Painel: Comparativo ---
+function atualizarComparativo() {
+    try {
+        const principal = numero("p-principal");
+        const taxaMensal = numero("p-taxa") / 100;
+        const meses = Math.max(1, Math.round(numero("p-meses")));
+        const simples = jurosSimples(principal, taxaMensal, meses);
+        const compostos = jurosCompostos(principal, taxaMensal, meses);
+        const diferenca = compostos.valorFinal - simples.valorFinal;
+        texto("p-simples", formatarMoeda(simples.valorFinal));
+        texto("p-compostos", formatarMoeda(compostos.valorFinal));
+        texto("p-diferenca", formatarMoeda(diferenca));
+    }
+    catch {
+        // ignora entradas inválidas temporárias
+    }
+}
+// --- Painel: CDI ---
+function atualizarCdi() {
+    try {
+        const principal = numero("d-principal");
+        const cdiAnual = numero("d-cdi") / 100;
+        const percentual = numero("d-percentual") / 100;
+        const meses = Math.max(1, Math.round(numero("d-meses")));
+        const taxaMensal = taxaAnualParaMensal(cdiAnual) * percentual;
+        const resultado = rendimentoCdi(principal, cdiAnual, percentual, meses);
+        texto("d-taxa-mensal", formatarPercentual(taxaMensal));
+        texto("d-rendimento", formatarMoeda(resultado.jurosTotais));
+        texto("d-final", formatarMoeda(resultado.valorFinal));
+    }
+    catch {
+        // ignora entradas inválidas temporárias
+    }
+}
+// --- Navegação entre abas ---
+function configurarAbas() {
+    const tabs = document.querySelectorAll(".tab");
+    const paineis = document.querySelectorAll(".painel");
+    tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+            tabs.forEach((t) => t.setAttribute("aria-selected", "false"));
+            tab.setAttribute("aria-selected", "true");
+            const alvo = tab.dataset.tab;
+            paineis.forEach((painel) => {
+                painel.hidden = painel.dataset.panel !== alvo;
+            });
+        });
+    });
+}
+function numeroAleatorioSimulacao() {
+    const numero = String(Math.floor(1 + Math.random() * 9998)).padStart(4, "0");
+    texto("numero-simulacao", numero);
+}
+function configurarListeners() {
+    ["c-principal", "c-taxa", "c-meses", "c-aporte"].forEach((id) => document.getElementById(id)?.addEventListener("input", atualizarCompostos));
+    ["p-principal", "p-taxa", "p-meses"].forEach((id) => document.getElementById(id)?.addEventListener("input", atualizarComparativo));
+    ["d-principal", "d-cdi", "d-percentual", "d-meses"].forEach((id) => document.getElementById(id)?.addEventListener("input", atualizarCdi));
+}
+function iniciar() {
+    numeroAleatorioSimulacao();
+    configurarAbas();
+    configurarListeners();
+    atualizarCompostos();
+    atualizarComparativo();
+    atualizarCdi();
+}
+document.addEventListener("DOMContentLoaded", iniciar);
+
+</script>
+</body>
+</html>
